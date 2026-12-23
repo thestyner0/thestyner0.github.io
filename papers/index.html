@@ -58,6 +58,12 @@ h1{font-size:23px;margin:0;letter-spacing:-.3px}
 .lnk:hover{background:var(--accent-soft)}
 .lnk.doi{color:#0b59bd;border-color:#cfe0f7}
 .lnk.px{color:#fff;background:#0a9e8f;border-color:#0a9e8f}
+.sitelink{margin:7px 0 0;font-size:12.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sitelink a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-weight:700;color:#0b59bd;background:var(--accent-soft);border:1px solid #cfe0f7;border-radius:8px;padding:4px 11px}
+.sitelink a:hover{background:#dbe9fb}
+.sitelink button{font-size:11.5px;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:7px;padding:4px 9px;cursor:pointer}
+.sitelink button:hover{color:var(--ink);border-color:var(--muted)}
+.sitelink .hint{color:var(--muted);font-size:11.5px}
 .lnk.px:hover{background:#088476;border-color:#088476}
 .tags{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap}
 .tg{font-size:11px;background:#eef2f7;color:var(--muted);border-radius:5px;padding:2px 7px}
@@ -210,6 +216,7 @@ footer{margin-top:30px;font-size:12px;color:var(--muted);border-top:1px solid va
   <div>
    <h1>🫀 심장 논문 대시보드</h1>
    <p class="sub">심장 관련 신규 논문(성인·소아 전체)을 매일 아침 7시 자동 업데이트</p>
+   <p class="sitelink"><a id="siteLink" href="https://thestyner0.github.io/papers/" target="_blank" rel="noopener">🔗 thestyner0.github.io/papers</a><button id="copySite" type="button">주소 복사</button><span class="hint">폰·다른 컴퓨터에서 이 주소로 열면 됩니다</span></p>
   </div>
   <div class="updated">마지막 업데이트<br><b id="lastUpdated"></b></div>
  </header>
@@ -3580,6 +3587,18 @@ function proxyLink(x,label){
   const t=fullTextUrl(x); if(!t) return "";
   return `<a class="lnk px" href="${LIBPROXY}${t}" target="_blank" rel="noopener" title="삼성서울병원 도서관 계정으로 원문 열기">${label}</a>`;
 }
+/* 상단 사이트 주소 복사 */
+(function(){
+  const b=document.getElementById("copySite"), a=document.getElementById("siteLink");
+  if(!b||!a) return;
+  b.addEventListener("click",function(){
+    const u=a.href;
+    const done=()=>{const t=b.textContent;b.textContent="복사됨 ✓";setTimeout(()=>b.textContent=t,1500)};
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done).catch(()=>{});}
+    else{const x=document.createElement("textarea");x.value=u;document.body.appendChild(x);x.select();
+      try{document.execCommand("copy");done();}catch(e){}document.body.removeChild(x);}
+  });
+})();
 function card(p){
   const g=GROUPS[p.group]||{label:p.group,color:"#888"};
   const tags=(p.tags||[]).map(t=>`<span class="tg">#${t}</span>`).join("");
