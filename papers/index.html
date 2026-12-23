@@ -6,263 +6,155 @@
 <title>심장 논문 대시보드</title>
 <style>
 :root{color-scheme:light;
- --bg:#f6f8fb; --card:#ffffff; --ink:#15243b; --muted:#5c6b82; --line:#e3e9f1;
- --accent:#1d6fe0; --accent-soft:#e8f1fd;
+ --bg:#f6f8fb; --card:#fff; --ink:#15243b; --muted:#5c6b82; --faint:#8695a9; --line:#e3e9f1;
+ --accent:#1d6fe0; --accent-soft:#e8f1fd; --px:#0a9e8f;
  --surg:#1d6fe0; --cards:#0a9e8f; --tx:#8a5cf6; --ep:#e0681d; --crit:#d23b6b; --sci:#3a7d2c;
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;
- background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6}
-.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px}
-header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
-h1{font-size:23px;margin:0;letter-spacing:-.3px}
-.sub{color:var(--muted);font-size:13.5px;margin:4px 0 0}
-.updated{font-size:12.5px;color:var(--muted);white-space:nowrap}
-.statbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:96px}
-.stat b{display:block;font-size:20px;line-height:1.2}
-.stat span{font-size:11.5px;color:var(--muted)}
-.layout{display:grid;grid-template-columns:1fr 272px;gap:24px;margin-top:16px;align-items:start}
-@media(max-width:820px){.layout{grid-template-columns:1fr}.main{order:1}.side{order:2;position:static;top:auto}.controls{position:static}}
-.controls{position:sticky;top:0;background:var(--bg);padding:10px 0 8px;z-index:5;border-bottom:1px solid var(--line);margin-bottom:8px}
-#q{width:100%;padding:10px 13px;border:1px solid var(--line);border-radius:10px;font-size:14px;background:#fff;color:var(--ink)}
-.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 12px;font-size:12.5px;cursor:pointer;color:var(--muted);user-select:none}
-.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.daygroup{margin-top:16px}
-.dayhead{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:0 0 8px;padding-left:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 17px;margin-bottom:11px;transition:box-shadow .15s}
-.card:hover{box-shadow:0 3px 14px rgba(20,40,80,.07)}
-.card.collapsed{margin-bottom:6px}
-.bulkbtn{background:#eef3fb;border:1px solid var(--line);color:#24507f;border-radius:8px;font-size:12px;font-weight:700;padding:5px 11px;cursor:pointer}
-.bulkbtn:hover{background:#e2ebf8}
-.morebtn{display:block;width:100%;margin:12px 0 4px;padding:11px;background:#f3f7fd;border:1px dashed var(--line);border-radius:10px;color:var(--muted);font-size:12.5px;font-weight:700;cursor:pointer}
-.morebtn:hover{color:var(--accent);background:#eaf2fd}
-.pedsonly{background:#fff4e8;border:1px solid #f0d3ae;border-radius:8px;padding:4px 10px}
-.pedsonly span{color:#a35a12}
-.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:7px}
-.jtag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:6px;color:#fff}
-.typetag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
-.aop{font-size:10.5px;font-weight:700;color:#b26a00;background:#fff4e0;border:1px solid #f3dcae;border-radius:6px;padding:1px 7px}
-.date{font-size:11.5px;color:var(--muted);margin-left:auto}
-.title{font-size:16px;font-weight:650;margin:2px 0 3px;line-height:1.4}
+ background:var(--bg);color:var(--ink);font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 80px}
+
+/* ── 머리 ── */
+header.top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sitelink{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sitelink a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-weight:700;font-size:13.5px;
+ color:#0b59bd;background:var(--accent-soft);border:1px solid #cfe0f7;border-radius:9px;padding:5px 12px}
+.sitelink a:hover{background:#dbe9fb}
+.sitelink button{font-size:11.5px;border:1px solid var(--line);background:#fff;color:var(--muted);
+ border-radius:7px;padding:5px 10px;cursor:pointer}
+.sitelink button:hover{color:var(--ink);border-color:var(--muted)}
+.updated{font-size:11.5px;color:var(--faint);white-space:nowrap}
+
+/* ── 필터 ── */
+.filters{position:sticky;top:0;z-index:20;background:var(--bg);padding:8px 0 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.frow+.frow{margin-top:7px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 13px;font-size:12.5px;
+ cursor:pointer;color:var(--muted);user-select:none;white-space:nowrap;font-family:inherit}
+.chip:hover{border-color:var(--muted)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+.chip b{font-weight:600;opacity:.65;margin-left:4px;font-size:11px}
+.chip.on b{opacity:.8}
+.chip.tog.on{background:#fff4e8;border-color:#f0c79a;color:#a35a12}
+.chip.jbtn.on{background:var(--accent-soft);border-color:#9ec5f0;color:#0b59bd}
+select.sel{font-size:12.5px;border:1px solid var(--line);border-radius:20px;padding:5px 9px;background:#fff;
+ color:var(--muted);font-family:inherit;cursor:pointer}
+.count{font-size:12px;color:var(--faint);margin-left:auto;white-space:nowrap}
+
+/* ── 저널 고르기 패널 ── */
+.jpanel{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 12px;margin-top:8px}
+.jpanel[hidden]{display:none}
+.jhead{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:9px}
+.jhead span{font-size:11.5px;color:var(--faint);margin-right:auto}
+.jhead button{font-size:11.5px;border:1px solid var(--line);background:#fff;color:var(--muted);
+ border-radius:7px;padding:4px 10px;cursor:pointer;font-family:inherit}
+.jhead button:hover{color:var(--ink);border-color:var(--muted)}
+.jgrid{display:flex;flex-wrap:wrap;gap:5px}
+.jchip{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 10px;font-size:12px;
+ cursor:pointer;color:var(--faint);user-select:none;font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.jchip .dot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.35;flex:none}
+.jchip.on{color:var(--ink);border-color:#b9c8da;background:#fbfdff}
+.jchip.on .dot{opacity:1}
+.jchip b{font-weight:600;font-size:11px;opacity:.6}
+
+/* ── 목록 ── */
+.dayhead{font-size:12px;font-weight:700;color:var(--faint);letter-spacing:.5px;margin:20px 0 8px 2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-bottom:9px}
+.meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+.jtag{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:6px;color:#fff;white-space:nowrap}
+.typetag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.pedtag{font-size:11px;background:#fff4e8;border:1px solid #f0d3ae;color:#a35a12;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.date{font-size:11.5px;color:var(--faint);margin-left:auto;white-space:nowrap}
+.title{font-size:16px;font-weight:650;margin:2px 0 3px;line-height:1.42}
 .title a{color:var(--ink);text-decoration:none}
 .title a:hover{color:var(--accent);text-decoration:underline}
-.authors{font-size:12.5px;color:var(--muted);margin-bottom:9px}
-.lab{font-size:11.5px;font-weight:700;color:var(--accent);letter-spacing:.3px}
-.body p{margin:3px 0 11px}
-.sig{background:var(--accent-soft);border-radius:9px;padding:9px 12px;font-size:13.5px;margin-top:4px}
-.sig .lab{color:#0b59bd}
-.links{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
-.lnk{font-size:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:3px 10px;color:var(--accent);background:#fff}
+.authors{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+.summary{margin:0 0 10px;font-size:14.5px}
+details.abs{margin:0 0 10px}
+details.abs summary{cursor:pointer;font-size:12px;color:var(--accent);font-weight:600;outline:none;list-style:none;
+ display:inline-block;border:1px solid #cfe0f7;border-radius:7px;padding:3px 10px;background:var(--accent-soft)}
+details.abs summary::-webkit-details-marker{display:none}
+details.abs[open] summary{margin-bottom:8px}
+details.abs .absbody{background:var(--accent-soft);border-radius:9px;padding:10px 13px;font-size:13.5px;line-height:1.65}
+.links{display:flex;gap:7px;flex-wrap:wrap}
+.lnk{font-size:12px;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:7px;
+ padding:4px 11px;color:var(--accent);background:#fff;white-space:nowrap}
 .lnk:hover{background:var(--accent-soft)}
 .lnk.doi{color:#0b59bd;border-color:#cfe0f7}
-.lnk.px{color:#fff;background:#0a9e8f;border-color:#0a9e8f}
-.sitelink{margin:7px 0 0;font-size:12.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sitelink a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-weight:700;color:#0b59bd;background:var(--accent-soft);border:1px solid #cfe0f7;border-radius:8px;padding:4px 11px}
-.sitelink a:hover{background:#dbe9fb}
-.sitelink button{font-size:11.5px;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:7px;padding:4px 9px;cursor:pointer}
-.sitelink button:hover{color:var(--ink);border-color:var(--muted)}
-.sitelink .hint{color:var(--muted);font-size:11.5px}
+.lnk.px{color:#fff;background:var(--px);border-color:var(--px)}
 .lnk.px:hover{background:#088476;border-color:#088476}
-.tags{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap}
-.tg{font-size:11px;background:#eef2f7;color:var(--muted);border-radius:5px;padding:2px 7px}
-.empty{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
-.section-h{font-size:15px;font-weight:700;margin:26px 0 6px;display:flex;align-items:center;gap:8px}
-.topicbox{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:16px 18px;color:var(--muted);font-size:13.5px}
-.topicbox code{background:#eef2f7;padding:1px 6px;border-radius:5px;color:var(--ink);font-size:12.5px}
-.topic-pill{display:inline-block;background:var(--accent-soft);color:#0b59bd;border-radius:20px;padding:4px 12px;font-size:12.5px;margin:3px 5px 3px 0;font-weight:600}
-/* sidebar */
-.side{position:sticky;top:10px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px 16px;margin-bottom:14px}
-.panel h3{margin:0 0 4px;font-size:13.5px;letter-spacing:.2px}
-.panel .note{font-size:11.5px;color:var(--muted);margin:0 0 10px}
-.jgroup{margin-bottom:11px}
-.jgroup .gh{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
-.jgroup .gh.gtoggle{cursor:pointer;user-select:none}
-.jgroup .gh.gtoggle:hover .glabel{color:var(--accent)}
-.jgroup .gh .gbox{width:13px;height:13px;border-radius:3px;border:1.5px solid var(--jc,#888);background:var(--jc,#888);flex:none}
-.jgroup .gh.goff .gbox{background:transparent}
-.jgroup .gh.gpartial .gbox{background:linear-gradient(135deg,var(--jc,#888) 0 50%,transparent 50% 100%)}
-.jgroup .gh.goff .glabel{color:#9aa8bd}
-.jgroup .gh .gcount{margin-left:auto;font-size:10px;color:var(--muted);font-weight:600;text-transform:none;letter-spacing:0}
-.dot{width:9px;height:9px;border-radius:50%;flex:none}
-.jgroup ul{list-style:none;margin:0;padding:0 0 0 16px}
-.jgroup li{font-size:12.5px;color:var(--ink);padding:1.5px 0}
-.jgroup li.faint{color:#9aa8bd;font-style:italic}
-.tip{font-size:11.5px;color:var(--muted);line-height:1.6}
-.tip b{color:var(--ink)}
-footer{margin-top:30px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;line-height:1.7}
-/* ==== 체크 · 메모 · PDF 노트 패널 ==== */
-.card{display:flex;gap:16px;align-items:stretch;flex-wrap:wrap;position:relative}
-.cardmain{flex:1 1 320px;min-width:0}
-.cardnote{flex:0 0 208px;border-left:1px dashed var(--line);padding-left:14px;display:flex;flex-direction:column;gap:8px}
-.cardrelated{flex:1 1 250px;border-left:1px dashed var(--line);padding-left:14px}
-.relcolhead{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:9px}
-.relcolhead .reln{color:var(--muted);font-weight:600}
-.card.ishidden{opacity:.5}
-.hidebtn{margin-top:6px;font-size:11.5px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:7px;padding:4px 9px;cursor:pointer;color:var(--muted);width:fit-content}
-.hidebtn:hover{border-color:#d23b6b;color:#d23b6b}
-@media(max-width:820px){.card{flex-direction:column}.cardnote,.cardrelated{flex-basis:auto;border-left:0;border-top:1px dashed var(--line);padding-left:0;padding-top:12px}}
-.card.iskey{box-shadow:inset 4px 0 0 var(--accent)}
-.card.isidea{box-shadow:inset -4px 0 0 var(--tx)}
-.card.iskey.isidea{box-shadow:inset 4px 0 0 var(--accent),inset -4px 0 0 var(--tx)}
-.chkgroup{display:flex;flex-direction:column;gap:4px}
-.chkrow{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;user-select:none}
-.chkrow input{width:16px;height:16px;cursor:pointer;flex:none}
-.chkrow.k input{accent-color:var(--accent)}
-.chkrow.i input{accent-color:var(--tx)}
-.chkrow.h input{accent-color:#d23b6b}
-.card.ishidden .cardnote .chkrow.h{color:#d23b6b}
-.card.iskey .cardnote .chkrow.k{color:var(--accent)}
-.card.isidea .cardnote .chkrow.i{color:var(--tx)}
-.chkrow.r input{accent-color:#e0851b}
-.card.isreread .cardnote .chkrow.r{color:#e0851b}
-.card.isreread{box-shadow:inset 0 4px 0 #e0851b}
-.card.iskey.isreread{box-shadow:inset 4px 0 0 var(--accent),inset 0 4px 0 #e0851b}
-.card.isidea.isreread{box-shadow:inset -4px 0 0 var(--tx),inset 0 4px 0 #e0851b}
-.card.iskey.isidea.isreread{box-shadow:inset 4px 0 0 var(--accent),inset -4px 0 0 var(--tx),inset 0 4px 0 #e0851b}
-.notelabel{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;margin-top:2px}
-.memo{width:100%;min-height:80px;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:8px 9px;font:inherit;font-size:12.5px;line-height:1.5;background:#fff;color:var(--ink)}
-.memo:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
-.memo.saved{border-color:#2fa36b;box-shadow:0 0 0 2px #d9f2e6}
-.pdfbtn{display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);border:1px solid #cfe0f7;border-radius:7px;padding:4px 10px;cursor:pointer;width:fit-content}
-.pdfbtn:hover{background:#dcebfd}
-.pdflist{display:flex;flex-direction:column;gap:5px}
-.pdfitem{display:flex;align-items:center;gap:6px;font-size:11.5px;background:#f3f6fa;border:1px solid var(--line);border-radius:7px;padding:4px 7px}
-.pdfitem .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;color:var(--accent);font-weight:600}
-.pdfitem .nm:hover{text-decoration:underline}
-.pdfitem button{border:none;background:none;cursor:pointer;font-size:12.5px;color:var(--muted);padding:0 2px;line-height:1}
-.pdfitem button:hover{color:var(--accent)}
-.pdfitem .del:hover{color:#d23b6b}
-.pdfwarn{font-size:10.5px;color:#b26a00;line-height:1.4}
-.noteact{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
-.exportbtn{font-size:12px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;cursor:pointer;color:var(--ink)}
-.exportbtn:hover{background:var(--accent-soft);border-color:#cfe0f7}
-/* ==== 관련 논문(확장) ==== */
-.related{margin-top:11px;border-top:1px solid var(--line);padding-top:8px}
-.relhead{font-size:12px;font-weight:700;color:var(--accent);cursor:pointer;user-select:none;display:flex;align-items:center;gap:6px}
-.relhead .reln{color:var(--muted);font-weight:600}
-.relhead .caret{margin-left:auto;transition:transform .15s}
-.relhead.open .caret{transform:rotate(180deg)}
-.relbody{margin-top:9px;display:flex;flex-direction:column;gap:9px}
-.relcard{background:#fafcff;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:10px 12px}
-.relmeta{display:flex;align-items:center;gap:7px;margin-bottom:4px}
-.jtag.sm{font-size:10.5px;padding:1px 7px}
-.relvia{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:0 5px}
-.reltitle{font-size:13.5px;font-weight:650;line-height:1.4;margin-bottom:2px}
-.reltitle a{color:var(--ink);text-decoration:none}
-.reltitle a:hover{color:var(--accent);text-decoration:underline}
-.authors.sm{font-size:11.5px;color:var(--muted);margin-bottom:5px}
-.relsum{font-size:12.5px;line-height:1.55;margin:4px 0 3px}
-.relsig{font-size:12px;background:var(--accent-soft);border-radius:7px;padding:6px 9px;margin-top:3px}
-.relsig b{color:#0b59bd}
-.relpend{display:flex;align-items:center;gap:7px;font-size:11.5px;background:#fff4e0;border:1px solid #f3dcae;border-radius:8px;padding:5px 9px}
-.relpend .purl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.relpend .purl a{color:var(--accent);text-decoration:none}
-.relpend .ptag{font-size:10px;color:#b26a00;font-weight:700;white-space:nowrap}
-.relpend button{border:none;background:none;cursor:pointer;color:var(--muted);font-size:11px;padding:0 2px;white-space:nowrap}
-.relpend button:hover{color:var(--accent)}
-.relcap{margin-top:2px}
-.relin{width:100%;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
-.relin:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
-.relcaphint{font-size:10.5px;color:var(--muted);line-height:1.45;margin-top:4px}
-/* ==== 저널 표시/숨김 토글 ==== */
-.jtoggle{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;color:var(--ink);padding:2px 0;user-select:none}
-.jtoggle .jbox{width:12px;height:12px;border-radius:3px;border:1.5px solid var(--jc,#888);background:var(--jc,#888);flex:none}
-.jtoggle .jname{flex:1}
-.jtoggle .jcount{font-size:11px;color:var(--muted)}
-.jtoggle:hover .jname{color:var(--accent)}
-.jtoggle.off{color:#9aa8bd}
-.jtoggle.off .jbox{background:transparent}
-.jreset{color:var(--accent);text-decoration:none;font-weight:700}
-.jreset:hover{text-decoration:underline}
-.jtoggle.zero{opacity:.5}
-.jtoggle.zero .jname{font-style:italic}
-.jtoggle .jgo{flex:none;font-size:11px;line-height:1;color:#b6c0cf;text-decoration:none;padding:2px 3px;border-radius:4px;opacity:0;transition:opacity .12s}
-.jtoggle:hover .jgo{opacity:1}
-.jtoggle .jgo:hover{color:#fff;background:var(--accent)}
-.jtag.jlink{text-decoration:none;color:#fff}
-.jtag.jlink:hover{filter:brightness(1.15);text-decoration:underline}
-.periodwrap{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
-.periodwrap select{font-size:12px;padding:3px 6px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
-.jref{font-size:12.5px;color:#9aa8bd;font-style:italic;padding:2px 0 2px 19px}
-.jall{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--ink);cursor:pointer;user-select:none;margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid var(--line)}
-.jall input{width:15px;height:15px;accent-color:var(--accent);cursor:pointer;flex:none}
-.tochat{margin-top:11px;font-size:12px;font-weight:700;border:1px solid #cfe0f7;background:var(--accent-soft);color:var(--accent);border-radius:8px;padding:6px 12px;cursor:pointer}
-.tochat:hover{background:#dcebfd}
+.morebtn{display:block;width:100%;margin:14px 0 4px;padding:13px;background:#f3f7fd;border:1px dashed var(--line);
+ border-radius:11px;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.morebtn:hover{color:var(--accent);background:#eaf2fd}
+.empty{text-align:center;color:var(--faint);padding:50px 0;font-size:14px}
+.foot{margin-top:28px;text-align:center;font-size:11.5px;color:var(--faint);line-height:1.8}
 
-/* === 펼치기 / 접기 === */
-.cexp{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:7px;min-width:24px;height:22px;padding:0 6px;font-size:12px;line-height:1;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center}
-.cexp:hover{background:var(--accent-soft);color:var(--accent);border-color:#cfe0f7}
-.card .meta{cursor:pointer}
-.card .meta a{cursor:pointer}
-.cmark{display:none;gap:2px;font-size:12px;letter-spacing:1px}
-.card.collapsed{padding:9px 15px}
-.card.collapsed .cardnote,.card.collapsed .cardrelated,.card.collapsed .authors,
-.card.collapsed .body,.card.collapsed .sig,.card.collapsed .links,
-.card.collapsed .tags,.card.collapsed .tochat{display:none}
-.card.collapsed .cardmain{flex:1 1 100%}
-.card.collapsed .meta{margin-bottom:3px}
-.card.collapsed .title{font-size:14.5px;margin:0;line-height:1.35}
-.card.collapsed .cmark{display:inline-flex}
-.expall{font-size:12px;font-weight:700;border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:8px;padding:5px 11px;cursor:pointer}
-.expall:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+@media(max-width:600px){
+ .wrap{padding:12px 12px 70px}
+ .title{font-size:15.5px}
+ .summary{font-size:14px}
+ .chip{padding:5px 11px;font-size:12px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
+
  <header class="top">
-  <div>
-   <h1>🫀 심장 논문 대시보드</h1>
-   <p class="sub">심장 관련 신규 논문(성인·소아 전체)을 매일 아침 7시 자동 업데이트</p>
-   <p class="sitelink"><a id="siteLink" href="https://thestyner0.github.io/papers/" target="_blank" rel="noopener">🔗 thestyner0.github.io/papers</a><button id="copySite" type="button">주소 복사</button><span class="hint">폰·다른 컴퓨터에서 이 주소로 열면 됩니다</span></p>
-  </div>
-  <div class="updated">마지막 업데이트<br><b id="lastUpdated"></b></div>
+  <p class="sitelink" style="margin:0">
+   <a id="siteLink" href="https://thestyner0.github.io/papers/" target="_blank" rel="noopener">🔗 thestyner0.github.io/papers</a>
+   <button id="copySite" type="button">주소 복사</button>
+  </p>
+  <div class="updated">업데이트 <b id="lastUpdated"></b></div>
  </header>
 
- <div class="statbar" id="statbar"></div>
-
- <div class="layout">
-  <div class="main">
-   <div class="controls">
-    <input id="q" placeholder="제목 · 저자 · 내용 검색…" oninput="render()">
-    <div class="chips" id="chips"></div>
-    <div class="noteact">
-     <label class="chkrow pedsonly" style="font-size:12px"><input type="checkbox" id="fPeds" checked> <span>🧒 소아심장만</span></label>
-     <button class="bulkbtn" id="toggleAll" title="한 번 누르면 전체 접기, 다시 누르면 전체 펼치기">⬆ 전체 접기</button>
-     <span class="periodwrap"><span>🗓 표시 기간</span><select id="fPeriod"><option value="90">최근 90일</option><option value="180">최근 6개월</option><option value="365">최근 1년</option><option value="0">전체</option></select></span>
-     <button class="exportbtn" id="exportMemo">📝 메모 내보내기(.md)</button>
-    </div>
-   </div>
-   <div id="feed"></div>
-
-   <div class="section-h">🔎 관심 주제 (Topics)</div>
-   <div id="topicArea"></div>
+ <div class="filters">
+  <div class="frow" id="groupRow"></div>
+  <div class="frow">
+   <button class="chip tog" id="bPeds" type="button">🧒 소아심장만</button>
+   <select class="sel" id="selPeriod">
+    <option value="90">최근 90일</option>
+    <option value="180">최근 6개월</option>
+    <option value="365">최근 1년</option>
+    <option value="0">전체 기간</option>
+   </select>
+   <select class="sel" id="selType">
+    <option value="all">모든 종류</option>
+    <option value="Original">원저</option>
+    <option value="Review">리뷰</option>
+    <option value="Guide">가이드라인·합의문</option>
+    <option value="Opinion">사설·논평</option>
+    <option value="Other">그 밖</option>
+   </select>
+   <select class="sel" id="selSort">
+    <option value="date">최신순</option>
+    <option value="journal">저널순</option>
+   </select>
+   <button class="chip jbtn" id="bJournals" type="button">📚 저널 고르기</button>
+   <span class="count" id="count"></span>
   </div>
-
-  <aside class="side">
-   <div class="panel">
-    <h3>📚 모니터링 저널</h3>
-    <p class="note">아래 저널을 매일 PubMed에서 확인합니다.</p>
-    <div id="journalList"></div>
+  <div class="jpanel" id="jpanel" hidden>
+   <div class="jhead">
+    <span>보고 싶은 저널만 켜 두십시오. 선택은 이 브라우저에 기억됩니다.</span>
+    <button type="button" data-j="all">전체 켜기</button>
+    <button type="button" data-j="none">전체 끄기</button>
+    <button type="button" data-j="main">주요 저널만</button>
    </div>
-   <div class="panel">
-    <h3>ℹ️ 링크 안내</h3>
-    <p class="tip"><b>DOI</b> = 출판사 원문 페이지로 직접 이동 · <b>PubMed</b> = 초록 페이지<br><br>
-    <span style="color:#b26a00;font-weight:700">AOP</span> 표시는 <b>ahead-of-print(교정 전 원고)</b>입니다. 원문 포맷이 거칠 수 있으나, 정식 게재 후 같은 DOI에서 자동으로 최종본으로 바뀝니다.</p>
-   </div>
-  </aside>
+   <div class="jgrid" id="jgrid"></div>
+  </div>
  </div>
 
- <footer id="footer"></footer>
+ <div id="list"></div>
+
+ <p class="foot">심장 관련 신규 논문(성인·소아 전체) · 월·목 아침 자동 수집<br>
+  원문 보기는 삼성서울병원 의학도서관 프록시를 거칩니다</p>
 </div>
 
 <script>
 /* ===================================================================
-   데이터 저장소 — 매일 7시 스케줄 작업이 이 블록을 읽고 새 논문을 추가합니다.
-   각 논문 객체: {id, title, journal, group, date(YYYY-MM-DD), authors, url, doi, aop, type, summary, significance, tags[]}
-   group 값: surgery | cardiology | transplant | ep | critical | science
+   데이터 저장소 — 월·목 아침 7시 자동 작업이 이 블록을 읽고 새 논문을 추가합니다.
+   각 논문 객체: {id, title, journal, group, date, authors, url, doi, aop, type, summary, abstract, peds, tags[]}
 =================================================================== */
 const META = {
   lastUpdated: "2026-12-21",
@@ -3372,17 +3264,6 @@ const GROUPS = {
   science:{label:"Science/Nature",color:"var(--sci)"}
 };
 
-/* 사이드바에 표시할 모니터링 저널 목록 */
-const MONITORED = {
-  surgery:["JTCVS","JTCVS Techniques","Annals of Thoracic Surgery","European J Cardio-Thoracic Surgery (EJCTS)","Seminars in TCVS","Semin TCVS: Pediatric Cardiac Surgery Annual*","Operative Techniques in TCVS*"],
-  cardiology:["Circulation","European Heart Journal","JACC"],
-  transplant:["J Heart Lung Transplant (JHLT)"],
-  critical:["Intensive Care Medicine","Critical Care Medicine","Critical Care","Pediatric Critical Care Medicine (PCCM)"],
-  ep:["Heart Rhythm","JACC: Clinical EP","Circ: Arrhythmia & EP"],
-  science:["Science","Nature","Nature Medicine","Nature Cardiovascular Research","Science Translational Medicine","Nature Biomedical Engineering"]
-};
-
-/* 매일 모니터링하는 저널 레지스트리 — j: 논문 객체의 journal 값(토글 키), label: 표시명, star: 색인 불규칙(참조용) */
 const JOURNAL_REG = [
   {g:"cardiology", j:"Circulation", label:"Circulation", cur:"https://www.ahajournals.org/toc/circ/current"},
   {g:"cardiology", j:"EHJ", label:"European Heart Journal", cur:"https://academic.oup.com/eurheartj/issue"},
@@ -3411,431 +3292,208 @@ const JOURNAL_REG = [
   {g:"science", j:"Nat Biomed Eng", label:"Nature Biomedical Engineering", cur:"https://www.nature.com/natbiomedeng/current-issue"}
 ];
 
-/* 저널 키 → 최신호 URL */
-const JOURNAL_CUR = Object.fromEntries(JOURNAL_REG.filter(r=>r.cur).map(r=>[r.j,r.cur]));
-
-let activeGroup = "all";
-/* 소아심장만 보기: 기본 ON. 해제하면 전체 논문이 보입니다. 선택은 브라우저에 기억됩니다. */
-const LS_PEDS="pcd_pedsonly_v1";
-let filterPeds = (localStorage.getItem(LS_PEDS)!=="0");
-/* 표시 기간(일). 0 = 전체. 별표/아이디어/다시읽기/PDF 표시가 있는 논문은 기간과 무관하게 항상 표시 */
-const LS_PERIOD="pcd_period_v1";
-let periodDays = (()=>{const v=localStorage.getItem(LS_PERIOD);return v===null?180:parseInt(v,10)||0;})();
-
-/* ===== 사용자 노트: 체크 · 메모 · PDF (브라우저 로컬 저장) =====
-   PMID(id) 기준으로 저장하므로 매일 자동 업데이트로 목록이 바뀌어도 유지됩니다.
-   - 체크/메모: localStorage
-   - PDF 원문: IndexedDB (대시보드 뷰에서 첨부·열람·다운로드) */
-const LS_KEY="pcd_notes_v1";
-let NOTES={};try{NOTES=JSON.parse(localStorage.getItem(LS_KEY)||"{}")}catch(e){NOTES={}}
-/* 기존 단일 체크(c) → Key article(k)로 자동 이관 */
-Object.values(NOTES).forEach(n=>{if(n&&n.c!==undefined){if(n.k===undefined)n.k=n.c;delete n.c;}});
-function saveNotes(){try{localStorage.setItem(LS_KEY,JSON.stringify(NOTES))}catch(e){}}
-function noteOf(id){return NOTES[id]||(NOTES[id]={k:false,i:false,m:""});}
-/* 주목 논문 자동 Key 표시: 데이터에 key:true인 논문을 최초 1회만 ⭐Key로 설정.
-   이후 사용자가 직접 해제하면 그 선택을 유지(pcd_autokey_v1에 시드 이력 기록). */
-(function seedAutoKey(){
-  try{
-    const SK="pcd_autokey_v1";let seeded={};
-    try{seeded=JSON.parse(localStorage.getItem(SK)||"{}")}catch(e){seeded={}}
-    let changed=false;
-    (META.papers||[]).forEach(p=>{if(p.key&&!seeded[p.id]){noteOf(p.id).k=true;seeded[p.id]=1;changed=true;}});
-    if(changed){saveNotes();localStorage.setItem(SK,JSON.stringify(seeded));}
-  }catch(e){}
-})();
-function escapeHtml(s){return (s||"").replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
-/* 사용자가 붙여넣은 '관련 논문' 링크(미정리) — 로컬 저장 */
-const RQ_KEY="pcd_relq_v1";
-let RELQ={};try{RELQ=JSON.parse(localStorage.getItem(RQ_KEY)||"{}")}catch(e){RELQ={}}
-function saveRelq(){try{localStorage.setItem(RQ_KEY,JSON.stringify(RELQ))}catch(e){}}
-/* 소아심장 판별 */
-/* ===== 소아심장 판정 =====
-   2026-09-13 기준 수록 논문 1,217편을 전수 검토해 확정한 목록(304편).
-   기준: 18세 미만 대상 연구 / 선천성 심질환(성인 ACHD 포함) / 소아 심장이식·기계순환보조·ECMO /
-        소아 부정맥·심근병증·폐고혈압 / 소아 심장중환자 / 소아기 발현·소아 선별 유전성 심질환.
-   이후 추가되는 논문은 객체의 peds:true/false 값을 우선 사용하고,
-   값이 없으면 tags의 소아/선천성 표기로 보완 판정한다. */
 const PEDS_JOURNALS = new Set(["PCSA","AATS AM26"]);
 const PEDS_IDS = new Set(["42301736","42036355","41511494","41416846","42672328","42576812","42517220","42269760","42178042","42097537","42092499","42086159","42081973","41966477","42242483","41856345","41850471","42386059","41912047","41954552","41967784","42636309","42484587","42599196","42324999","42253052","42609101","42495738","42112882","42188989","42021729","42560156","42267879","42101878","42577306","42577274","42577246","42577211","42577198","42577175","42577165","42577148","42577144","42577142","42577140","42577132","42577106","42577034","42577024","42577013","42576998","41504464","41635281","41614664","41679680","42017369","41858116","41823716","41780562","41681130","41681121","41660692","41511491","41407145","41207417","41966476","41933575","41865785","41864279","41819162","42025994","41856201","42292088","42059852","41995652","41759860","42543171","42237880","42206474","42127042","42112702","42034327","41933632","42086158","42107632","42092494","42092508","42101867","42292103","42292097","40835214","42292105","42292113","42292096","42292123","42292121","42292095","42292092","41962793","41865960","41862068","42103051","42019654","42009117","41563161","41690662","41520858","41679448","41879565","41513165","42348223","41885565","41865850","41862039","41862036","41765060","41985602","41833793","42159445","42132512","42089716","42101877","42206943","42240433","42328889","42383826","42378432","42378438","42431844","42429723","41707953","41780715","41765325","41580072","41456819","41780716","42413981","42413978","42409230","42409208","42401379","42401222","42398624","42091296","42091305","42091303","42091302","42091310","42091307","42091309","42091308","42091306","42091298","42091300","42091301","42091299","42091304","42091297","42398639","42390386","42309391","42285288","42246060","42341967","42297122","42309275","42153689"]);
+
+/* ── 도서관 프록시 ── */
+const LIBPROXY="https://libproxy.samsunghospital.com/_Lib_Proxy_Url/";
+function fullTextUrl(x){ return (x && (x.doi ? ("https://doi.org/"+x.doi) : x.url)) || ""; }
+
+/* ── 소아심장 판정 ── */
 function isPeds(p){
   if(typeof p.peds==="boolean")return p.peds;
   if(PEDS_JOURNALS.has(p.journal))return true;
   if(PEDS_IDS.has(p.id))return true;
   return /소아|선천성|신생아|영아/.test((p.tags||[]).join(" "));
 }
-/* 저널 표시/숨김 */
-let hiddenJournals=new Set();try{hiddenJournals=new Set(JSON.parse(localStorage.getItem("pcd_hidej_v1")||"[]"))}catch(e){}
-function saveHiddenJournals(){try{localStorage.setItem("pcd_hidej_v1",JSON.stringify([...hiddenJournals]))}catch(e){}}
-let ALL_JOURNAL_KEYS=[];
-function relCount(p){return ((p.related&&p.related.length)||0)+((RELQ[p.id]&&RELQ[p.id].length)||0);}
-function relSub(p,r){
-  const g=GROUPS[p.group]||{color:"#888"};
-  const href=r.doi?("https://doi.org/"+r.doi):r.url;
-  const doiLink=r.doi?`<a class="lnk doi" href="https://doi.org/${r.doi}" target="_blank" rel="noopener">🔗 DOI</a>`:"";
-  const pmLink=r.url?`<a class="lnk" href="${r.url}" target="_blank" rel="noopener">PubMed</a>`:"";
-  const tags=(r.tags||[]).map(t=>`<span class="tg">#${t}</span>`).join("");
-  return `<div class="relcard">
-    <div class="relmeta"><span class="jtag sm" style="background:${g.color}">${r.journal||""}</span><span class="typetag">${r.type||""}</span><span class="relvia">${r.via==="pdf"?"PDF":"링크"}</span></div>
-    <div class="reltitle"><a href="${href}" target="_blank" rel="noopener">${r.title||""}</a></div>
-    <div class="authors sm">${escapeHtml(r.authors||"")}${r.date?" · "+r.date:""}</div>
-    <div class="relsum">${r.summary||""}</div>
-    ${r.significance?`<div class="relsig"><b>의의 · </b>${r.significance}</div>`:""}
-    <div class="links">${proxyLink(r,"📄 원문")}${doiLink}${pmLink}</div>
-    ${tags?`<div class="tags">${tags}</div>`:""}
-  </div>`;
-}
-function relPend(p){const arr=RELQ[p.id]||[];return arr.map((it,idx)=>`<div class="relpend"><span class="purl">🔗 <a href="${escapeHtml(it.url)}" target="_blank" rel="noopener">${escapeHtml(it.url)}</a></span><span class="ptag">미정리</span><button class="relcopy" data-url="${escapeHtml(it.url)}">복사</button><button class="relrm" data-id="${p.id}" data-idx="${idx}">✕</button></div>`).join("");}
-function buildRelated(p){
-  const c=relCount(p);if(!c)return "";
-  const cur=(p.related||[]).map(r=>relSub(p,r)).join("");
-  return `<div class="cardrelated"><div class="relcolhead">🔗 관련 논문 <span class="reln">(${c})</span></div><div class="relbody">${cur}${relPend(p)}</div></div>`;
-}
-let PDF_OK=('indexedDB' in window);
-let _db=null;
-function db(){return new Promise((res,rej)=>{if(_db)return res(_db);const r=indexedDB.open("pcd_pdfs",1);
-  r.onupgradeneeded=e=>{const d=e.target.result;if(!d.objectStoreNames.contains("f"))d.createObjectStore("f",{keyPath:"key"});};
-  r.onsuccess=e=>{_db=e.target.result;res(_db)};r.onerror=()=>rej(r.error);});}
-function pdfAdd(pmid,file){return db().then(d=>new Promise((res,rej)=>{const key=pmid+"__"+Date.now()+"__"+Math.random().toString(36).slice(2,6);
-  const tx=d.transaction("f","readwrite");tx.objectStore("f").put({key,pmid,name:file.name,type:file.type,blob:file});
-  tx.oncomplete=res;tx.onerror=()=>rej(tx.error);}));}
-function pdfList(pmid){return db().then(d=>new Promise((res,rej)=>{const out=[];const cur=d.transaction("f","readonly").objectStore("f").openCursor();
-  cur.onsuccess=e=>{const c=e.target.result;if(c){if(c.value.pmid===pmid)out.push({key:c.value.key,name:c.value.name});c.continue();}else res(out);};cur.onerror=()=>rej(cur.error);}));}
-function pdfGet(key){return db().then(d=>new Promise((res,rej)=>{const r=d.transaction("f","readonly").objectStore("f").get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));}
-function pdfDel(key){return db().then(d=>new Promise((res,rej)=>{const tx=d.transaction("f","readwrite");tx.objectStore("f").delete(key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error);}));}
-if(PDF_OK){db().catch(()=>{PDF_OK=false;try{render()}catch(e){}});}
 
-function fmtDate(s){const d=new Date(s+"T00:00:00");return d.toLocaleDateString("ko-KR",{year:"numeric",month:"long",day:"numeric"});}
-function dayLabel(s){const d=new Date(s+"T00:00:00");const t=new Date(META.lastUpdated+"T00:00:00");
-  const diff=Math.round((t-d)/86400000);
-  if(diff<=0)return "오늘";if(diff===1)return "어제";if(diff<7)return diff+"일 전";
-  return fmtDate(s);}
+/* ── 상태(브라우저에 기억) ── */
+const LS={peds:"pcd_pedsonly_v1",period:"pcd_period_v1",group:"pcd_group_v2",type:"pcd_type_v2",sort:"pcd_sort_v2",joff:"pcd_joff_v2"};
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+let fGroup = lsGet(LS.group,"all");
+let fPeds  = lsGet(LS.peds,"1")!=="0";
+let fPeriod= parseInt(lsGet(LS.period,"180"),10)||0;
+let fType  = lsGet(LS.type,"all");
+let fSort  = lsGet(LS.sort,"date");
+let jOff   = new Set(); try{jOff=new Set(JSON.parse(lsGet(LS.joff,"[]")))}catch(e){jOff=new Set()}
 
-function buildChips(){
-  const c=document.getElementById("chips");
-  const counts={all:META.papers.length};
-  META.papers.forEach(p=>counts[p.group]=(counts[p.group]||0)+1);
-  let html=`<div class="chip ${activeGroup==='all'?'on':''}" onclick="setGroup('all')">전체 ${counts.all}</div>`;
-  Object.keys(GROUPS).forEach(g=>{if(counts[g])html+=`<div class="chip ${activeGroup===g?'on':''}" onclick="setGroup('${g}')">${GROUPS[g].label} ${counts[g]}</div>`;});
-  c.innerHTML=html;
+const PAPERS=(META.papers||[]).slice();
+const JLABEL={}; JOURNAL_REG.forEach(r=>JLABEL[r.j]=r.label);
+const JGROUP={}; JOURNAL_REG.forEach(r=>JGROUP[r.j]=r.g);
+const MAIN_J=new Set(["JTCVS","JTCVS Tech","Ann Thorac Surg","EJCTS","Semin TCVS","PCSA","Circulation","EHJ","JACC","JHLT"]);
+const ALL_J=[...new Set(PAPERS.map(p=>p.journal))];
+const JCOUNT={}; PAPERS.forEach(p=>{JCOUNT[p.journal]=(JCOUNT[p.journal]||0)+1});
+ALL_J.sort((a,b)=>(JCOUNT[b]-JCOUNT[a]));
+
+function typeBucket(t){
+  t=(t||"").toLowerCase();
+  if(/original|registry|basic|research letter/.test(t))return "Original";
+  if(/review|lecture/.test(t))return "Review";
+  if(/guideline|consensus|statement|position/.test(t))return "Guide";
+  if(/editorial|commentary|comment|viewpoint|perspective|letter/.test(t))return "Opinion";
+  return "Other";
 }
-function setGroup(g){activeGroup=g;buildChips();render();}
+function esc(s){return (s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
-function buildStats(){
-  const sb=document.getElementById("statbar");
-  const today=META.papers.filter(p=>dayLabel(p.date)==="오늘").length;
-  const week=META.papers.filter(p=>{const d=new Date(p.date+"T00:00:00");const t=new Date(META.lastUpdated+"T00:00:00");return (t-d)/86400000<7;}).length;
-  const journals=new Set(META.papers.map(p=>p.journal)).size;
-  const keyN=META.papers.filter(p=>noteOf(p.id).k).length;
-  const ideaN=META.papers.filter(p=>noteOf(p.id).i).length;
-  const rereadN=META.papers.filter(p=>noteOf(p.id).r).length;
-  const pedsN=META.papers.filter(isPeds).length;
-  sb.innerHTML=`
-    <div class="stat"><b>${META.papers.length}</b><span>총 논문</span></div>
-    <div class="stat"><b>${today}</b><span>오늘 신규</span></div>
-    <div class="stat"><b>${week}</b><span>최근 7일</span></div>
-    <div class="stat"><b>${keyN}</b><span>⭐ Key</span></div>
-    <div class="stat"><b>${ideaN}</b><span>💡 Idea</span></div>
-    <div class="stat"><b>${rereadN}</b><span>📖 다시읽기</span></div>
-    <div class="stat"><b>${pedsN}</b><span>🧒 소아심장</span></div>`;
-}
-
-function buildJournalList(){
-  const el=document.getElementById("journalList");
-  const counts={},grp={};
-  META.papers.forEach(p=>{counts[p.journal]=(counts[p.journal]||0)+1;grp[p.journal]=p.group;});
-  ALL_JOURNAL_KEYS=[];
-  let groupsHtml="";
-  Object.keys(GROUPS).forEach(g=>{
-    const gi=GROUPS[g];
-    let items=JOURNAL_REG.filter(r=>r.g===g).slice();
-    Object.keys(counts).forEach(j=>{if(grp[j]===g&&!JOURNAL_REG.some(r=>r.j===j))items.push({g,j,label:j});});
-    if(!items.length)return;
-    const gkeys=items.map(it=>it.j);
-    const gHiddenN=gkeys.filter(k=>hiddenJournals.has(k)).length;
-    const gcls=gHiddenN===gkeys.length?"goff":(gHiddenN===0?"":"gpartial");
-    groupsHtml+=`<div class="jgroup"><div class="gh gtoggle ${gcls}" data-group="${g}" title="이 섹션 전체를 한 번에 표시/숨김" style="--jc:${gi.color}"><span class="gbox"></span><span class="dot" style="background:${gi.color}"></span><span class="glabel">${gi.label}</span><span class="gcount">${gkeys.length-gHiddenN}/${gkeys.length}</span></div><ul>`;
-    items.forEach(it=>{
-      ALL_JOURNAL_KEYS.push(it.j);
-      const c=counts[it.j]||0,off=hiddenJournals.has(it.j),zero=c===0;
-      groupsHtml+=`<li class="jtoggle ${off?'off':''} ${zero?'zero':''}" data-j="${escapeHtml(it.j)}" title="${it.star?'PubMed 색인 불규칙 — 게재분만 반영':'클릭해서 표시/숨김 · ↗ 는 최신호 열기'}"><span class="jbox" style="--jc:${gi.color}"></span><span class="jname">${escapeHtml(it.label)}${it.star?" *":""}</span><span class="jcount">${c}</span>${it.cur?`<a class="jgo" href="${it.cur}" target="_blank" rel="noopener" title="${escapeHtml(it.label)} 최신호 열기">↗</a>`:""}</li>`;
-    });
-    groupsHtml+=`</ul></div>`;
+function cutDate(){ return fPeriod>0 ? new Date(Date.now()-fPeriod*864e5).toISOString().slice(0,10) : null; }
+/* 분야·저널 칩 숫자의 기준: 소아·기간·종류까지만 적용한 모집단 */
+function basePool(){
+  const cut=cutDate();
+  return PAPERS.filter(p=>{
+    if(fPeds && !isPeds(p))return false;
+    if(cut && (p.date||"")<cut)return false;
+    if(fType!=="all" && typeBucket(p.type)!==fType)return false;
+    return true;
   });
-  const noneHidden=hiddenJournals.size===0;
-  let html=`<label class="jall"><input type="checkbox" id="jAll" ${noneHidden?"checked":""}> <span>전체 저널 표시 / 숨김</span></label>`+groupsHtml;
-  html+=`<div class="tip" style="margin-top:6px">위 체크박스로 전체를 한 번에 표시/숨김, <b>섹션 제목(흉부외과·순환기내과 등)을 클릭하면 그 섹션 저널 전체</b>를 한 번에 표시/숨김, 저널명 클릭은 개별 전환입니다. 섹션 옆 숫자는 표시중/전체. 회색 이탤릭(0)은 오늘 기준 신규 없음.</div>`;
+}
+function filtered(){
+  let a=basePool().filter(p=>{
+    if(fGroup!=="all" && p.group!==fGroup)return false;
+    if(jOff.has(p.journal))return false;
+    return true;
+  });
+  if(fSort==="journal"){
+    a.sort((x,y)=>{
+      const jx=JLABEL[x.journal]||x.journal, jy=JLABEL[y.journal]||y.journal;
+      if(jx!==jy)return jx.localeCompare(jy);
+      return (y.date||"").localeCompare(x.date||"");
+    });
+  }else{
+    a.sort((x,y)=>(y.date||"").localeCompare(x.date||""));
+  }
+  return a;
+}
+
+const PAGE=50; let shown=PAGE;
+
+function dayLabel(d){
+  const t=new Date().toISOString().slice(0,10);
+  const y=new Date(Date.now()-864e5).toISOString().slice(0,10);
+  if(d===t)return "오늘";
+  if(d===y)return "어제";
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");
+  return m? (m[1]+"년 "+(+m[2])+"월 "+(+m[3])+"일") : (d||"");
+}
+
+function card(p){
+  const g=GROUPS[p.group]||{label:p.group,color:"#888"};
+  const ft=fullTextUrl(p);
+  const px=ft?'<a class="lnk px" href="'+LIBPROXY+esc(ft)+'" target="_blank" rel="noopener" title="도서관 계정으로 원문 열기">📄 원문 보기</a>':"";
+  const doi=p.doi?'<a class="lnk doi" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">DOI</a>':"";
+  const pm=p.url?'<a class="lnk" href="'+esc(p.url)+'" target="_blank" rel="noopener">PubMed</a>':"";
+  const href=ft||p.url||"#";
+  return '<article class="card">'+
+    '<div class="meta">'+
+      '<span class="jtag" style="background:'+g.color+'">'+esc(JLABEL[p.journal]||p.journal)+'</span>'+
+      (p.type?'<span class="typetag">'+esc(p.type)+'</span>':'')+
+      ((!fPeds && isPeds(p))?'<span class="pedtag">🧒 소아</span>':'')+
+      '<span class="date">'+esc(dayLabel(p.date))+'</span>'+
+    '</div>'+
+    '<h2 class="title"><a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a></h2>'+
+    (p.authors?'<div class="authors">'+esc(p.authors)+'</div>':'')+
+    (p.summary?'<p class="summary">'+esc(p.summary)+'</p>':'')+
+    (p.abstract?'<details class="abs"><summary>Abstract 원문 보기</summary><div class="absbody">'+esc(p.abstract)+'</div></details>':'')+
+    '<div class="links">'+px+doi+pm+'</div>'+
+  '</article>';
+}
+
+function render(){
+  const a=filtered();
+  document.getElementById("count").textContent=a.length.toLocaleString()+"편";
+  const el=document.getElementById("list");
+  if(!a.length){el.innerHTML='<div class="empty">조건에 맞는 논문이 없습니다.<br>저널을 너무 많이 꺼 두지 않았는지 확인해 보십시오.</div>';return;}
+  const page=a.slice(0,shown);
+  let html="",lastKey="";
+  page.forEach(p=>{
+    const key = (fSort==="journal") ? (JLABEL[p.journal]||p.journal) : (p.date||"");
+    if(key!==lastKey){ html+='<div class="dayhead">'+esc(fSort==="journal"?key:dayLabel(key))+'</div>'; lastKey=key; }
+    html+=card(p);
+  });
+  if(a.length>shown){
+    html+='<button class="morebtn" id="moreBtn" type="button">더 보기 ('+(a.length-shown).toLocaleString()+'편 남음)</button>';
+  }
   el.innerHTML=html;
-  const jAll=document.getElementById("jAll");
-  if(jAll){const allHidden=ALL_JOURNAL_KEYS.length>0&&ALL_JOURNAL_KEYS.every(k=>hiddenJournals.has(k));jAll.indeterminate=!noneHidden&&!allHidden;}
+  const mb=document.getElementById("moreBtn");
+  if(mb)mb.addEventListener("click",()=>{shown+=PAGE;render();});
+}
+function reset(){shown=PAGE;render();}
+
+/* ── 분야 칩 ── */
+function buildGroups(){
+  const row=document.getElementById("groupRow");
+  const base=basePool().filter(p=>!jOff.has(p.journal));
+  const cnt={}; base.forEach(p=>{cnt[p.group]=(cnt[p.group]||0)+1});
+  let html='<button class="chip'+(fGroup==="all"?" on":"")+'" data-g="all" type="button">전체<b>'+base.length.toLocaleString()+'</b></button>';
+  Object.keys(GROUPS).forEach(k=>{
+    if(!cnt[k])return;
+    html+='<button class="chip'+(fGroup===k?" on":"")+'" data-g="'+k+'" type="button">'+esc(GROUPS[k].label)+'<b>'+cnt[k]+'</b></button>';
+  });
+  row.innerHTML=html;
+  row.querySelectorAll("[data-g]").forEach(b=>b.addEventListener("click",()=>{
+    fGroup=b.dataset.g; lsSet(LS.group,fGroup); buildGroups(); reset();
+  }));
 }
 
-const LS_COLLAPSE="pcd_collapse_default";
-let collapseDefault=localStorage.getItem(LS_COLLAPSE)==="1";
-const COLLAPSE_OVR=new Set();
-function isCollapsed(id){return COLLAPSE_OVR.has(id)?!collapseDefault:collapseDefault;}
-function setCollapsed(el,id,on){
-  el.classList.toggle("collapsed",on);
-  const b=el.querySelector(".cexp");if(b)b.textContent=on?"▸ 펼치기":"▾ 접기";
-  if(on===collapseDefault)COLLAPSE_OVR.delete(id);else COLLAPSE_OVR.add(id);
+/* ── 저널 칩 ── */
+function buildJournals(){
+  const grid=document.getElementById("jgrid");
+  const pool=basePool(), now={}; pool.forEach(p=>{now[p.journal]=(now[p.journal]||0)+1});
+  const order=ALL_J.slice().sort((a,b)=>(now[b]||0)-(now[a]||0));
+  grid.innerHTML=order.map(j=>
+    '<button class="jchip'+(jOff.has(j)?"":" on")+'" data-j="'+esc(j)+'" type="button"'+((now[j]||0)?'':' style="opacity:.45"')+
+    '><span class="dot"></span>'+esc(JLABEL[j]||j)+'<b>'+(now[j]||0)+'</b></button>').join("");
+  grid.querySelectorAll("[data-j]").forEach(b=>b.addEventListener("click",()=>{
+    const j=b.dataset.j;
+    if(jOff.has(j))jOff.delete(j); else jOff.add(j);
+    lsSet(LS.joff,JSON.stringify([...jOff])); buildJournals(); buildGroups(); reset();
+  }));
+  const n=ALL_J.length-jOff.size;
+  document.getElementById("bJournals").textContent="📚 저널 "+n+"/"+ALL_J.length;
 }
-function syncExpAllBtn(){}
 
-/* 삼성서울병원 의학도서관 프록시 — 교내 계정으로 원문 보기 */
-const LIBPROXY="https://libproxy.samsunghospital.com/_Lib_Proxy_Url/";
-function fullTextUrl(x){ return x && (x.doi ? ("https://doi.org/"+x.doi) : x.url) || ""; }
-function proxyLink(x,label){
-  const t=fullTextUrl(x); if(!t) return "";
-  return `<a class="lnk px" href="${LIBPROXY}${t}" target="_blank" rel="noopener" title="삼성서울병원 도서관 계정으로 원문 열기">${label}</a>`;
-}
-/* 상단 사이트 주소 복사 */
+document.getElementById("bJournals").addEventListener("click",function(){
+  const p=document.getElementById("jpanel");
+  p.hidden=!p.hidden; this.classList.toggle("on",!p.hidden);
+});
+document.querySelectorAll(".jhead button").forEach(b=>b.addEventListener("click",()=>{
+  const m=b.dataset.j;
+  if(m==="all")jOff=new Set();
+  else if(m==="none")jOff=new Set(ALL_J);
+  else jOff=new Set(ALL_J.filter(j=>!MAIN_J.has(j)));
+  lsSet(LS.joff,JSON.stringify([...jOff])); buildJournals(); buildGroups(); reset();
+}));
+
+const bPeds=document.getElementById("bPeds");
+function paintPeds(){bPeds.classList.toggle("on",fPeds);}
+bPeds.addEventListener("click",()=>{fPeds=!fPeds;lsSet(LS.peds,fPeds?"1":"0");paintPeds();buildGroups();buildJournals();reset();});
+
+const selPeriod=document.getElementById("selPeriod");
+selPeriod.value=String(fPeriod);
+selPeriod.addEventListener("change",()=>{fPeriod=parseInt(selPeriod.value,10)||0;lsSet(LS.period,String(fPeriod));buildGroups();buildJournals();reset();});
+
+const selType=document.getElementById("selType");
+selType.value=fType;
+selType.addEventListener("change",()=>{fType=selType.value;lsSet(LS.type,fType);buildGroups();buildJournals();reset();});
+
+const selSort=document.getElementById("selSort");
+selSort.value=fSort;
+selSort.addEventListener("change",()=>{fSort=selSort.value;lsSet(LS.sort,fSort);reset();});
+
+/* ── 사이트 주소 복사 ── */
 (function(){
   const b=document.getElementById("copySite"), a=document.getElementById("siteLink");
-  if(!b||!a) return;
+  if(!b||!a)return;
   b.addEventListener("click",function(){
-    const u=a.href;
-    const done=()=>{const t=b.textContent;b.textContent="복사됨 ✓";setTimeout(()=>b.textContent=t,1500)};
+    const u=a.href, done=()=>{const t=b.textContent;b.textContent="복사됨 ✓";setTimeout(()=>b.textContent=t,1500)};
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done).catch(()=>{});}
     else{const x=document.createElement("textarea");x.value=u;document.body.appendChild(x);x.select();
       try{document.execCommand("copy");done();}catch(e){}document.body.removeChild(x);}
   });
 })();
-function card(p){
-  const g=GROUPS[p.group]||{label:p.group,color:"#888"};
-  const tags=(p.tags||[]).map(t=>`<span class="tg">#${t}</span>`).join("");
-  const doiLink=p.doi?`<a class="lnk doi" href="https://doi.org/${p.doi}" target="_blank" rel="noopener">🔗 DOI 원문</a>`:"";
-  const pmLink=p.url?`<a class="lnk" href="${p.url}" target="_blank" rel="noopener">${/pubmed/.test(p.url)?"PubMed 초록":"🔗 링크"}</a>`:"";
-  const aop=p.aop?`<span class="aop" title="ahead-of-print (교정 전 원고)">AOP</span>`:"";
-  const titleHref=p.doi?`https://doi.org/${p.doi}`:p.url;
-  const n=noteOf(p.id);
-  const pdfWarn=PDF_OK?"":`<div class="pdfwarn">이 브라우저 환경에서는 PDF 저장이 지원되지 않습니다. 대시보드(아티팩트) 뷰에서 첨부해 주세요.</div>`;
-  const _col=isCollapsed(p.id);
-  const _mark=`<span class="cmark">${n.k?"⭐":""}${n.i?"💡":""}${n.r?"📖":""}${(n.m&&n.m.trim())?"📝":""}</span>`;
-  return `<div class="card ${_col?'collapsed':''} ${n.k?'iskey':''} ${n.i?'isidea':''} ${n.r?'isreread':''}" data-card="${p.id}">
-    <div class="cardmain">
-      <div class="meta">
-        ${JOURNAL_CUR[p.journal]?`<a class="jtag jlink" style="background:${g.color}" href="${JOURNAL_CUR[p.journal]}" target="_blank" rel="noopener" title="${escapeHtml(p.journal)} 최신호 열기">${p.journal} ↗</a>`:`<span class="jtag" style="background:${g.color}">${p.journal}</span>`}
-        <span class="typetag">${p.type||""}</span>${aop}
-        ${_mark}<span class="date">${dayLabel(p.date)}</span>
-        <button class="cexp" data-exp="${p.id}" title="이 논문 펼치기/접기">${_col?"▸ 펼치기":"▾ 접기"}</button>
-      </div>
-      <div class="title"><a href="${titleHref}" target="_blank" rel="noopener">${p.title}</a></div>
-      <div class="authors">${p.authors||""}</div>
-      <div class="body"><p>${p.summary||""}</p></div>
-      ${p.abstract?`<div class="sig"><span class="lab">Abstract · </span>${p.abstract}</div>`:(p.significance?`<div class="sig"><span class="lab">임상적 의의 · </span>${p.significance}</div>`:"")}
-      <div class="links">${proxyLink(p,"📄 원문 보기")}${doiLink}${pmLink}</div>
-      ${tags?`<div class="tags">${tags}</div>`:""}
-      <button class="tochat" data-id="${p.id}">💬 메인 채팅으로 보내기</button>
-    </div>
-    <div class="cardnote">
-      <div class="chkgroup">
-        <label class="chkrow k"><input type="checkbox" class="chk chk-k" data-id="${p.id}" ${n.k?'checked':''}> <span>⭐ Key article</span></label>
-        <label class="chkrow i"><input type="checkbox" class="chk chk-i" data-id="${p.id}" ${n.i?'checked':''}> <span>💡 연구 Idea</span></label>
-        <label class="chkrow r"><input type="checkbox" class="chk chk-r" data-id="${p.id}" ${n.r?'checked':''}> <span>📖 다시 읽을 논문</span></label>
-      </div>
-      <div class="notelabel">메모</div>
-      <textarea class="memo" data-id="${p.id}" placeholder="이 논문에 대한 메모 · 연구 아이디어…">${escapeHtml(n.m||"")}</textarea>
-      <div class="notelabel" style="margin-top:6px">관련 논문 붙여넣기</div>
-      <div class="relcap"><input class="relin" data-id="${p.id}" placeholder="DOI/PubMed 링크 붙여넣고 Enter"></div>
-      <div class="relcaphint">붙여넣은 링크는 여기 저장됩니다. 채팅에서 "이 논문 관련 자료 정리해줘"라고 하면 같은 형식으로 정리해 오른쪽 '관련 논문' 열에 넣어 드려요. PDF는 채팅에 올려 주셔도 됩니다.</div>
-      <label class="pdfbtn">＋ PDF 첨부<input type="file" accept="application/pdf" class="pdfin" data-id="${p.id}" hidden multiple ${PDF_OK?'':'disabled'}></label>
-      <div class="pdflist" data-id="${p.id}"></div>
-      ${pdfWarn}
-    </div>
-    ${buildRelated(p)}
-  </div>`;
-}
 
-function render(){
-  const q=(document.getElementById("q").value||"").toLowerCase().trim();
-  let list=META.papers.slice();
-  if(periodDays>0){
-    const cut=new Date(META.lastUpdated+"T00:00:00").getTime()-periodDays*86400000;
-    list=list.filter(p=>{const n=noteOf(p.id);
-      if(n.k||n.i||n.r||n.m||(n.p&&n.p.length))return true; /* 내가 표시한 논문은 항상 유지 */
-      return new Date(p.date+"T00:00:00").getTime()>=cut;});
-  }
-  if(filterPeds)list=list.filter(isPeds);
-  if(hiddenJournals.size)list=list.filter(p=>!hiddenJournals.has(p.journal));
-  if(activeGroup!=="all")list=list.filter(p=>p.group===activeGroup);
-  if(q)list=list.filter(p=>(p.title+p.authors+p.summary+(p.significance||"")+(p.abstract||"")+(p.tags||[]).join(" ")).toLowerCase().includes(q));
-  list.sort((a,b)=>b.date.localeCompare(a.date));
-  RENDER_LIST=list;RENDER_N=0;
-  const feed=document.getElementById("feed");
-  if(!list.length){feed.innerHTML=`<div class="empty">조건에 맞는 논문이 없습니다.</div>`;return;}
-  feed.innerHTML="";
-  appendBatch();
-}
-
-/* ===== 목록이 길어도 빠르게: 한 번에 PAGE_SIZE편씩만 DOM에 그린다 =====
-   1,200편을 한꺼번에 그리면 카드마다 메모창·파일입력이 붙어 브라우저가 느려지므로
-   화면에 보이는 만큼만 그리고, 아래로 내려가면 이어서 그린다. */
-const PAGE_SIZE=60;
-let RENDER_LIST=[],RENDER_N=0,LAST_DAY="";
-function appendBatch(){
-  const feed=document.getElementById("feed");
-  const old=document.getElementById("moreWrap");if(old)old.remove();
-  const slice=RENDER_LIST.slice(RENDER_N,RENDER_N+PAGE_SIZE);
-  if(RENDER_N===0)LAST_DAY="";
-  let html="";
-  slice.forEach(p=>{
-    if(p.date!==LAST_DAY){html+=`<div class="dayhead" style="margin-top:16px">${dayLabel(p.date)} · ${fmtDate(p.date)}</div>`;LAST_DAY=p.date;}
-    html+=card(p);
-  });
-  feed.insertAdjacentHTML("beforeend",html);
-  RENDER_N+=slice.length;
-  const left=RENDER_LIST.length-RENDER_N;
-  if(left>0){
-    feed.insertAdjacentHTML("beforeend",`<div id="moreWrap"><button class="morebtn" id="moreBtn">⬇ ${left}편 더 보기 (전체 ${RENDER_LIST.length}편 중 ${RENDER_N}편 표시중)</button></div>`);
-    const mb=document.getElementById("moreBtn");
-    if(mb)mb.addEventListener("click",appendBatch);
-  }
-  hydratePdfs();
-}
-
-function renderTopics(){
-  const area=document.getElementById("topicArea");
-  if(!META.topics||!META.topics.length){
-    area.innerHTML=`<div class="topicbox">아직 등록된 관심 주제가 없습니다. 채팅에서 예를 들어 <code>관심 주제에 'Fontan 순환 단백소실성장병증' 추가해줘</code> 라고 말하면, 매일 저널 제한 없이 PubMed 전체에서 관련 신규 논문을 찾아 추천 저널과 함께 이 영역에 모아 드립니다.</div>`;
-    return;
-  }
-  let pills=META.topics.map(t=>`<span class="topic-pill">${t.name||t}</span>`).join("");
-  area.innerHTML=`<div class="topicbox"><div style="margin-bottom:8px">추적 중인 주제:</div>${pills}</div>`;
-}
-
-function fillPdf(box,id){
-  if(!PDF_OK){box.innerHTML="";return;}
-  pdfList(id).then(items=>{
-    box.innerHTML=items.map(it=>`<div class="pdfitem"><span class="nm pv" data-key="${it.key}" title="클릭하면 새 탭에서 열기">📄 ${escapeHtml(it.name)}</span><button class="dl" data-key="${it.key}" title="다운로드">⬇</button><button class="del" data-key="${it.key}" title="삭제">✕</button></div>`).join("");
-  }).catch(()=>{});
-}
-function hydratePdfs(){document.querySelectorAll(".pdflist").forEach(box=>fillPdf(box,box.dataset.id));}
-
-function toChat(id){
-  const p=META.papers.find(x=>x.id===id);if(!p)return null;
-  const msg="다음 논문에 대해 이어서 논의하고 싶어요. 핵심 요약과 함께 방법론적 강점·한계, 가능한 후속 연구 아이디어를 짚어 주세요.\n\n제목: "+p.title+"\n저널: "+(p.journal||"")+" ("+(p.date||"")+")"+(p.doi?"\nDOI: https://doi.org/"+p.doi:"")+(p.url?"\nPubMed: "+p.url:"")+"\n\n[대시보드 요약]\n"+(p.summary||"");
-  try{if(typeof sendPrompt==="function"){sendPrompt(msg);return true;}}catch(e){}
-  try{if(window.cowork&&typeof window.cowork.sendPrompt==="function"){window.cowork.sendPrompt(msg);return true;}}catch(e){}
-  try{navigator.clipboard.writeText(msg);}catch(e){}
-  return false;
-}
-
-function wireFeed(){
-  const feed=document.getElementById("feed");
-  let memoT;
-  feed.addEventListener("input",e=>{
-    const t=e.target;if(!t.classList.contains("memo"))return;
-    noteOf(t.dataset.id).m=t.value;
-    clearTimeout(memoT);memoT=setTimeout(()=>{saveNotes();t.classList.add("saved");setTimeout(()=>t.classList.remove("saved"),700);},350);
-  });
-  feed.addEventListener("change",async e=>{
-    const t=e.target;
-    if(t.classList.contains("chk-k")){
-      noteOf(t.dataset.id).k=t.checked;saveNotes();
-      const cd=t.closest(".card");if(cd)cd.classList.toggle("iskey",t.checked);
-      buildStats();
-    }else if(t.classList.contains("chk-i")){
-      noteOf(t.dataset.id).i=t.checked;saveNotes();
-      const cd=t.closest(".card");if(cd)cd.classList.toggle("isidea",t.checked);
-      buildStats();
-    }else if(t.classList.contains("chk-r")){
-      noteOf(t.dataset.id).r=t.checked;saveNotes();
-      const cd=t.closest(".card");if(cd)cd.classList.toggle("isreread",t.checked);
-      buildStats();
-    }else if(t.classList.contains("pdfin")){
-      const id=t.dataset.id;const files=[...t.files];t.value="";
-      for(const f of files){
-        if(f.type==="application/pdf"||f.name.toLowerCase().endsWith(".pdf")){
-          try{await pdfAdd(id,f)}catch(err){alert("PDF 저장 실패: "+(err&&err.message||err))}
-        }else{alert("PDF 파일만 첨부할 수 있습니다: "+f.name);}
-      }
-      const box=document.querySelector('.pdflist[data-id="'+id+'"]');if(box)fillPdf(box,id);
-    }
-  });
-  feed.addEventListener("keydown",e=>{
-    const t=e.target;
-    if(t.classList.contains("relin")&&e.key==="Enter"){
-      e.preventDefault();let v=(t.value||"").trim();if(!v)return;
-      if(/^10\.\d/.test(v))v="https://doi.org/"+v;
-      const id=t.dataset.id;(RELQ[id]=RELQ[id]||[]).push({url:v,added:Date.now()});saveRelq();t.value="";render();
-    }
-  });
-  feed.addEventListener("click",async e=>{
-    const t=e.target;const key=t.dataset&&t.dataset.key;
-    const _cbtn=t.closest&&t.closest(".cexp");
-    const _meta=t.closest&&t.closest(".meta");
-    if(_cbtn||(_meta&&!t.closest("a"))){
-      const cd=t.closest(".card");if(cd){setCollapsed(cd,cd.dataset.card,!cd.classList.contains("collapsed"));}
-      return;
-    }
-    if(t.classList.contains("tochat")){const ok=toChat(t.dataset.id);t.textContent=ok?"✓ 메인 채팅으로 보냄":"📋 복사됨 — 메인 채팅에 붙여넣기";setTimeout(()=>{t.textContent="💬 메인 채팅으로 보내기";},2600);return;}
-    if(t.classList.contains("relcopy")){try{navigator.clipboard.writeText(t.dataset.url)}catch(e2){}t.textContent="복사됨";setTimeout(()=>t.textContent="복사",900);return;}
-    if(t.classList.contains("relrm")){const id=t.dataset.id,idx=+t.dataset.idx;if(RELQ[id]){RELQ[id].splice(idx,1);if(!RELQ[id].length)delete RELQ[id];saveRelq();render();}return;}
-    if(t.classList.contains("pv")&&key){const rec=await pdfGet(key);if(rec){const u=URL.createObjectURL(rec.blob);window.open(u,"_blank");setTimeout(()=>URL.revokeObjectURL(u),60000);}}
-    else if(t.classList.contains("dl")&&key){const rec=await pdfGet(key);if(rec){const u=URL.createObjectURL(rec.blob);const a=document.createElement("a");a.href=u;a.download=rec.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);}}
-    else if(t.classList.contains("del")&&key){if(confirm("이 PDF 첨부를 삭제할까요?")){await pdfDel(key);const box=t.closest(".pdflist");if(box)fillPdf(box,box.dataset.id);}}
-  });
-}
-
-function exportMemos(){
-  const rows=META.papers.filter(p=>{const n=noteOf(p.id);return n.k||n.i||n.r||(n.m&&n.m.trim());}).sort((a,b)=>b.date.localeCompare(a.date));
-  let md="# 심장 논문 — Key article · 연구 Idea · 메모\n\n생성일: "+new Date().toISOString().slice(0,10)+" · 대상 "+rows.length+"편\n\n";
-  if(!rows.length)md+="_아직 체크했거나 메모한 논문이 없습니다._\n";
-  rows.forEach(p=>{
-    const n=noteOf(p.id);
-    md+="## "+(n.k?"⭐ ":"")+(n.i?"💡 ":"")+(n.r?"📖 ":"")+p.title+"\n";
-    md+="- 저널/일자: "+p.journal+" · "+p.date+(p.type?" · "+p.type:"")+"\n";
-    if(p.doi)md+="- DOI: https://doi.org/"+p.doi+"\n";
-    if(p.url)md+="- PubMed: "+p.url+"\n";
-    if(p.summary)md+="- 요약: "+p.summary.replace(/\s+/g," ").trim()+"\n";
-    if(n.m&&n.m.trim())md+="\n**메모 / 아이디어:**\n"+n.m.trim()+"\n";
-    md+="\n---\n\n";
-  });
-  const blob=new Blob([md],{type:"text/markdown;charset=utf-8"});
-  const u=URL.createObjectURL(blob);const a=document.createElement("a");
-  a.href=u;a.download="심장논문_아이디어메모_"+new Date().toISOString().slice(0,10)+".md";
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
-}
-
-document.getElementById("lastUpdated").textContent=fmtDate(META.lastUpdated);
-document.getElementById("footer").innerHTML=
- "데이터 출처: PubMed (NCBI E-utilities) · 심장 관련 논문(성인·소아 전체) 수집 · 매일 아침 7시 자동 업데이트<br>"+
- "🧒 <b>소아심장만</b>이 기본으로 켜져 있습니다 — 체크를 풀면 성인 논문까지 전체가 보입니다. 소아·선천성 판정은 2026-09-13에 수록 논문 전수를 검토해 확정했고, 이후 추가 논문은 수집 단계에서 표시됩니다.<br>"+
- "상단 <b>전체 접기/펼치기</b> 버튼은 누를 때마다 번갈아 전환되고, 각 카드의 <b>▾ 접기 / ▸ 펼치기</b>로 개별 전환할 수 있습니다. 접으면 저널과 제목만 보입니다.<br>"+
- "각 논문 오른쪽에서 ⭐ Key article·💡 연구 Idea·📖 다시 읽을 논문 체크, 메모, PDF 첨부, 관련 논문을 관리할 수 있으며 브라우저에 PMID 기준으로 저장되어 자동 업데이트 후에도 유지됩니다.<br>"+
- "파란 박스는 앞으로 추가되는 논문부터 <b>영어 원문 초록</b>, 기존 논문은 한국어 임상적 의의가 표시됩니다. · 저장 위치: C:\\Dropbox\\.Claude_dashboard";
-buildStats();buildChips();buildJournalList();wireFeed();render();renderTopics();
-(function(){const c=document.getElementById("fPeds");c.checked=filterPeds;
-  c.addEventListener("change",e=>{filterPeds=e.target.checked;localStorage.setItem(LS_PEDS,filterPeds?"1":"0");render();});})();
-(function(){const sel=document.getElementById("fPeriod");if(!sel)return;sel.value=String(periodDays);
-  sel.addEventListener("change",e=>{periodDays=parseInt(e.target.value,10)||0;localStorage.setItem(LS_PERIOD,String(periodDays));render();});})();
-document.getElementById("journalList").addEventListener("click",e=>{
-  if(e.target.closest(".jgo"))return; /* 최신호 링크는 표시/숨김 토글하지 않음 */
-  const gh=e.target.closest(".gtoggle");
-  if(gh){const ul=gh.parentElement.querySelector("ul");const keys=[...ul.querySelectorAll(".jtoggle")].map(li=>li.dataset.j);
-    const allShown=keys.every(k=>!hiddenJournals.has(k));
-    if(allShown)keys.forEach(k=>hiddenJournals.add(k));else keys.forEach(k=>hiddenJournals.delete(k));
-    saveHiddenJournals();buildJournalList();render();return;}
-  const li=e.target.closest(".jtoggle");
-  if(li){const j=li.dataset.j;if(hiddenJournals.has(j))hiddenJournals.delete(j);else hiddenJournals.add(j);saveHiddenJournals();buildJournalList();render();return;}
-});
-document.getElementById("journalList").addEventListener("change",e=>{
-  if(e.target.id==="jAll"){if(e.target.checked)hiddenJournals.clear();else ALL_JOURNAL_KEYS.forEach(k=>hiddenJournals.add(k));saveHiddenJournals();buildJournalList();render();}
-});
-/* 전체 펼치기/접기 — 버튼 하나로 번갈아 전환 */
-function setAllCollapsed(on){
-  collapseDefault=on;
-  localStorage.setItem(LS_COLLAPSE,on?"1":"0");
-  COLLAPSE_OVR.clear();
-  syncToggleAllBtn();
-  render();
-}
-function syncToggleAllBtn(){
-  const b=document.getElementById("toggleAll");if(!b)return;
-  b.textContent=collapseDefault?"⬇ 전체 펼치기":"⬆ 전체 접기";
-}
-document.getElementById("toggleAll").addEventListener("click",()=>setAllCollapsed(!collapseDefault));
-syncToggleAllBtn();
-document.getElementById("exportMemo").addEventListener("click",exportMemos);
+document.getElementById("lastUpdated").textContent=META.lastUpdated||"—";
+paintPeds(); buildGroups(); buildJournals(); render();
 </script>
 </body>
 </html>
