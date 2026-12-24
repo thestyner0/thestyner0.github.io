@@ -38,6 +38,9 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .chip.on b{opacity:.8}
 .chip.tog.on{background:#fff4e8;border-color:#f0c79a;color:#a35a12}
 .chip.jbtn.on{background:var(--accent-soft);border-color:#9ec5f0;color:#0b59bd}
+.chip.lang{font-weight:700;letter-spacing:.3px;min-width:46px;text-align:center}
+.chip.lang.on{background:#2f4a6d;border-color:#2f4a6d;color:#fff}
+.count b{color:var(--muted);font-weight:700}
 select.sel{font-size:12.5px;border:1px solid var(--line);border-radius:20px;padding:5px 9px;background:#fff;
  color:var(--muted);font-family:inherit;cursor:pointer}
 .count{font-size:12px;color:var(--faint);margin-left:auto;white-space:nowrap}
@@ -71,6 +74,9 @@ select.sel{font-size:12.5px;border:1px solid var(--line);border-radius:20px;padd
 .title a:hover{color:var(--accent);text-decoration:underline}
 .authors{font-size:12.5px;color:var(--muted);margin-bottom:8px}
 .summary{margin:0 0 10px;font-size:14.5px}
+.summary.en{font-size:14px;line-height:1.62}
+.summary.noabs{color:var(--faint);font-size:13px}
+.summary.noabs span{font-size:12px}
 details.abs{margin:0 0 10px}
 details.abs summary{cursor:pointer;font-size:12px;color:var(--accent);font-weight:600;outline:none;list-style:none;
  display:inline-block;border:1px solid #cfe0f7;border-radius:7px;padding:3px 10px;background:var(--accent-soft)}
@@ -114,10 +120,10 @@ details.abs .absbody{background:var(--accent-soft);border-radius:9px;padding:10p
   <div class="frow">
    <button class="chip tog" id="bPeds" type="button">🧒 소아심장만</button>
    <select class="sel" id="selPeriod">
+    <option value="0">전체 기간</option>
     <option value="90">최근 90일</option>
     <option value="180">최근 6개월</option>
     <option value="365">최근 1년</option>
-    <option value="0">전체 기간</option>
    </select>
    <select class="sel" id="selType">
     <option value="all">모든 종류</option>
@@ -131,7 +137,9 @@ details.abs .absbody{background:var(--accent-soft);border-radius:9px;padding:10p
     <option value="date">최신순</option>
     <option value="journal">저널순</option>
    </select>
+   <button class="chip jbtn" id="bKey" type="button">⭐ 핵심 저널</button>
    <button class="chip jbtn" id="bJournals" type="button">📚 저널 고르기</button>
+   <button class="chip lang" id="bLang" type="button">EN</button>
    <span class="count" id="count"></span>
   </div>
   <div class="jpanel" id="jpanel" hidden>
@@ -3358,12 +3366,13 @@ function isPeds(p){
 }
 
 /* ── 상태(브라우저에 기억) ── */
-const LS={peds:"pcd_pedsonly_v1",period:"pcd_period_v1",group:"pcd_group_v2",type:"pcd_type_v2",sort:"pcd_sort_v2",joff:"pcd_joff_v2"};
+const LS={peds:"pcd_pedsonly_v1",period:"pcd_period_v3",group:"pcd_group_v2",type:"pcd_type_v2",sort:"pcd_sort_v2",joff:"pcd_joff_v2",lang:"pcd_lang_v1"};
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 let fGroup = lsGet(LS.group,"all");
 let fPeds  = lsGet(LS.peds,"1")!=="0";
-let fPeriod= parseInt(lsGet(LS.period,"180"),10)||0;
+let fPeriod= parseInt(lsGet(LS.period,"0"),10)||0;
+let fLang  = lsGet(LS.lang,"ko");
 let fType  = lsGet(LS.type,"all");
 let fSort  = lsGet(LS.sort,"date");
 let jOff   = new Set(); try{jOff=new Set(JSON.parse(lsGet(LS.joff,"[]")))}catch(e){jOff=new Set()}
@@ -3371,6 +3380,7 @@ let jOff   = new Set(); try{jOff=new Set(JSON.parse(lsGet(LS.joff,"[]")))}catch(
 const PAPERS=(META.papers||[]).slice();
 const JLABEL={}; JOURNAL_REG.forEach(r=>JLABEL[r.j]=r.label);
 const JGROUP={}; JOURNAL_REG.forEach(r=>JGROUP[r.j]=r.g);
+const KEY_J=["JTCVS","JACC","Circulation","JHLT","PCSA","PCCM","ICM"];  /* 사용자가 지정한 핵심 저널 */
 const MAIN_J=new Set(["JTCVS","JTCVS Tech","Ann Thorac Surg","EJCTS","Semin TCVS","PCSA","Circulation","EHJ","JACC","JHLT"]);
 const ALL_J=[...new Set(PAPERS.map(p=>p.journal))];
 const JCOUNT={}; PAPERS.forEach(p=>{JCOUNT[p.journal]=(JCOUNT[p.journal]||0)+1});
@@ -3384,6 +3394,7 @@ function typeBucket(t){
   if(/editorial|commentary|comment|viewpoint|perspective|letter/.test(t))return "Opinion";
   return "Other";
 }
+function titleOf(p){ return (fLang==="en" && p.etitle) ? p.etitle : (p.title||""); }
 function esc(s){return (s||"").replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 
 function cutDate(){ return fPeriod>0 ? new Date(Date.now()-fPeriod*864e5).toISOString().slice(0,10) : null; }
@@ -3440,17 +3451,25 @@ function card(p){
       ((!fPeds && isPeds(p))?'<span class="pedtag">🧒 소아</span>':'')+
       '<span class="date">'+esc(dayLabel(p.date))+'</span>'+
     '</div>'+
-    '<h2 class="title"><a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(p.title)+'</a></h2>'+
+    '<h2 class="title"><a href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(titleOf(p))+'</a></h2>'+
     (p.authors?'<div class="authors">'+esc(p.authors)+'</div>':'')+
-    (p.summary?'<p class="summary">'+esc(p.summary)+'</p>':'')+
-    (p.abstract?'<details class="abs"><summary>Abstract 원문 보기</summary><div class="absbody">'+esc(p.abstract)+'</div></details>':'')+
+    (fLang==="en"
+      ? (p.abstract?'<p class="summary en">'+esc(p.abstract)+'</p>'
+                   :'<p class="summary noabs">No abstract in PubMed.'+(p.summary?' <span>(한국어 요약만 있습니다)</span>':'')+'</p>')
+      : (p.summary?'<p class="summary">'+esc(p.summary)+'</p>':''))+
+    (fLang==="en"
+      ? (p.summary?'<details class="abs"><summary>한국어 요약 보기</summary><div class="absbody">'+esc(p.summary)+'</div></details>':'')
+      : (p.abstract?'<details class="abs"><summary>Abstract 원문 보기</summary><div class="absbody">'+esc(p.abstract)+'</div></details>':''))+
     '<div class="links">'+px+doi+pm+'</div>'+
   '</article>';
 }
 
 function render(){
   const a=filtered();
-  document.getElementById("count").textContent=a.length.toLocaleString()+"편";
+  const tot=PAPERS.length;
+  document.getElementById("count").innerHTML = (a.length===tot)
+    ? ("전체 <b>"+tot.toLocaleString()+"</b>편")
+    : ("<b>"+a.length.toLocaleString()+"</b>편 / 전체 "+tot.toLocaleString()+"편");
   const el=document.getElementById("list");
   if(!a.length){el.innerHTML='<div class="empty">조건에 맞는 논문이 없습니다.<br>저널을 너무 많이 꺼 두지 않았는지 확인해 보십시오.</div>';return;}
   const page=a.slice(0,shown);
@@ -3500,7 +3519,24 @@ function buildJournals(){
   }));
   const n=ALL_J.length-jOff.size;
   document.getElementById("bJournals").textContent="📚 저널 "+n+"/"+ALL_J.length;
+  if(typeof paintKey==="function")paintKey();
 }
+
+/* 핵심 5개 저널만 보기 */
+const bKey=document.getElementById("bKey");
+function keyOn(){ const avail=KEY_J.filter(j=>ALL_J.includes(j));
+  return avail.length>0 && avail.every(j=>!jOff.has(j)) && ALL_J.every(j=>KEY_J.includes(j)||jOff.has(j)); }
+function paintKey(){ bKey.classList.toggle("on",keyOn()); }
+bKey.addEventListener("click",()=>{
+  if(keyOn()) jOff=new Set();                                   /* 다시 누르면 전체 저널로 */
+  else jOff=new Set(ALL_J.filter(j=>!KEY_J.includes(j)));
+  lsSet(LS.joff,JSON.stringify([...jOff])); buildJournals(); buildGroups(); paintKey(); reset();
+});
+
+/* 한국어 / English */
+const bLang=document.getElementById("bLang");
+function paintLang(){ bLang.textContent = (fLang==="en") ? "EN" : "한글"; bLang.classList.toggle("on",fLang==="en"); }
+bLang.addEventListener("click",()=>{ fLang=(fLang==="en")?"ko":"en"; lsSet(LS.lang,fLang); paintLang(); render(); });
 
 document.getElementById("bJournals").addEventListener("click",function(){
   const p=document.getElementById("jpanel");
@@ -3543,7 +3579,7 @@ selSort.addEventListener("change",()=>{fSort=selSort.value;lsSet(LS.sort,fSort);
 })();
 
 document.getElementById("lastUpdated").textContent=META.lastUpdated||"—";
-paintPeds(); buildGroups(); buildJournals(); render();
+paintPeds(); paintLang(); buildGroups(); buildJournals(); paintKey(); render();
 </script>
 </body>
 </html>
