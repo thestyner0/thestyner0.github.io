@@ -39,6 +39,12 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:10p
 .chip.tog.on{background:#fff4e8;border-color:#f0c79a;color:#a35a12}
 .chip.jbtn.on{background:var(--accent-soft);border-color:#9ec5f0;color:#0b59bd}
 .chip.lang{font-weight:700;letter-spacing:.3px;min-width:46px;text-align:center}
+.chip.rr.on{background:#fdf0f5;border-color:#eab6c9;color:#a8325e}
+.rrbtn{border:1px solid var(--line);background:#fff;color:var(--faint);border-radius:7px;
+ padding:4px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+.rrbtn:hover{border-color:#eab6c9;color:#a8325e}
+.rrbtn.on{background:#a8325e;border-color:#a8325e;color:#fff}
+.card.rrmark{border-color:#eab6c9;box-shadow:inset 3px 0 0 #a8325e}
 .chip.lang.on{background:#2f4a6d;border-color:#2f4a6d;color:#fff}
 .count b{color:var(--muted);font-weight:700}
 select.sel{font-size:12.5px;border:1px solid var(--line);border-radius:20px;padding:5px 9px;background:#fff;
@@ -119,6 +125,7 @@ details.abs .absbody{background:var(--accent-soft);border-radius:9px;padding:10p
   <div class="frow" id="groupRow"></div>
   <div class="frow">
    <button class="chip tog" id="bPeds" type="button">🧒 소아심장만</button>
+   <button class="chip rr" id="bReread" type="button">📖 다시 읽기</button>
    <select class="sel" id="selPeriod">
     <option value="0">전체 기간</option>
     <option value="90">최근 90일</option>
@@ -140,6 +147,7 @@ details.abs .absbody{background:var(--accent-soft);border-radius:9px;padding:10p
    <button class="chip jbtn" id="bKey" type="button">⭐ 핵심 저널</button>
    <button class="chip jbtn" id="bJournals" type="button">📚 저널 고르기</button>
    <button class="chip lang" id="bLang" type="button">EN</button>
+   <button class="chip" id="bCopyRR" type="button" hidden>목록 복사</button>
    <span class="count" id="count"></span>
   </div>
   <div class="jpanel" id="jpanel" hidden>
@@ -3373,6 +3381,9 @@ let fGroup = lsGet(LS.group,"all");
 let fPeds  = lsGet(LS.peds,"1")!=="0";
 let fPeriod= parseInt(lsGet(LS.period,"0"),10)||0;
 let fLang  = lsGet(LS.lang,"ko");
+let fRR    = false;                                   /* 다시 읽기만 보기 (저장 안 함) */
+let RR=new Set(); try{RR=new Set(JSON.parse(lsGet("pcd_reread_v1","[]")))}catch(e){RR=new Set()}
+function saveRR(){ lsSet("pcd_reread_v1",JSON.stringify([...RR])); }
 let fType  = lsGet(LS.type,"all");
 let fSort  = lsGet(LS.sort,"date");
 let jOff   = new Set(); try{jOff=new Set(JSON.parse(lsGet(LS.joff,"[]")))}catch(e){jOff=new Set()}
@@ -3409,6 +3420,8 @@ function basePool(){
   });
 }
 function filtered(){
+  if(fRR) return PAPERS.filter(p=>RR.has(p.id))
+            .sort((x,y)=>(y.date||"").localeCompare(x.date||""));
   let a=basePool().filter(p=>{
     if(fGroup!=="all" && p.group!==fGroup)return false;
     if(jOff.has(p.journal))return false;
@@ -3444,7 +3457,8 @@ function card(p){
   const doi=p.doi?'<a class="lnk doi" href="https://doi.org/'+esc(p.doi)+'" target="_blank" rel="noopener">DOI</a>':"";
   const pm=p.url?'<a class="lnk" href="'+esc(p.url)+'" target="_blank" rel="noopener">PubMed</a>':"";
   const href=ft||p.url||"#";
-  return '<article class="card">'+
+  const on=RR.has(p.id);
+  return '<article class="card'+(on?' rrmark':'')+'" data-pid="'+esc(p.id)+'">'+
     '<div class="meta">'+
       '<span class="jtag" style="background:'+g.color+'">'+esc(JLABEL[p.journal]||p.journal)+'</span>'+
       (p.type?'<span class="typetag">'+esc(p.type)+'</span>':'')+
@@ -3460,7 +3474,9 @@ function card(p){
     (fLang==="en"
       ? (p.summary?'<details class="abs"><summary>한국어 요약 보기</summary><div class="absbody">'+esc(p.summary)+'</div></details>':'')
       : (p.abstract?'<details class="abs"><summary>Abstract 원문 보기</summary><div class="absbody">'+esc(p.abstract)+'</div></details>':''))+
-    '<div class="links">'+px+doi+pm+'</div>'+
+    '<div class="links">'+px+doi+pm+
+      '<button class="rrbtn'+(on?' on':'')+'" data-rr="'+esc(p.id)+'" type="button">'+
+      (on?'📖 다시 읽기 ✓':'📖 다시 읽기')+'</button></div>'+
   '</article>';
 }
 
@@ -3471,7 +3487,9 @@ function render(){
     ? ("전체 <b>"+tot.toLocaleString()+"</b>편")
     : ("<b>"+a.length.toLocaleString()+"</b>편 / 전체 "+tot.toLocaleString()+"편");
   const el=document.getElementById("list");
-  if(!a.length){el.innerHTML='<div class="empty">조건에 맞는 논문이 없습니다.<br>저널을 너무 많이 꺼 두지 않았는지 확인해 보십시오.</div>';return;}
+  if(!a.length){el.innerHTML=fRR
+    ? '<div class="empty">다시 읽기로 표시한 논문이 없습니다.<br>논문 카드 아래 <b>📖 다시 읽기</b> 를 누르면 여기에 모입니다.</div>'
+    : '<div class="empty">조건에 맞는 논문이 없습니다.<br>저널을 너무 많이 꺼 두지 않았는지 확인해 보십시오.</div>';return;}
   const page=a.slice(0,shown);
   let html="",lastKey="";
   page.forEach(p=>{
@@ -3485,6 +3503,17 @@ function render(){
   el.innerHTML=html;
   const mb=document.getElementById("moreBtn");
   if(mb)mb.addEventListener("click",()=>{shown+=PAGE;render();});
+  el.querySelectorAll("[data-rr]").forEach(b=>b.addEventListener("click",ev=>{
+    ev.preventDefault(); ev.stopPropagation();
+    const id=b.dataset.rr;
+    if(RR.has(id))RR.delete(id); else RR.add(id);
+    saveRR(); paintRR();
+    const card=b.closest(".card");
+    if(fRR){ render(); }
+    else if(card){ card.classList.toggle("rrmark",RR.has(id));
+      b.classList.toggle("on",RR.has(id));
+      b.textContent=RR.has(id)?"📖 다시 읽기 ✓":"📖 다시 읽기"; }
+  }));
 }
 function reset(){shown=PAGE;render();}
 
@@ -3521,6 +3550,24 @@ function buildJournals(){
   document.getElementById("bJournals").textContent="📚 저널 "+n+"/"+ALL_J.length;
   if(typeof paintKey==="function")paintKey();
 }
+
+/* 다시 읽기 */
+const bReread=document.getElementById("bReread"), bCopyRR=document.getElementById("bCopyRR");
+function paintRR(){
+  bReread.textContent = RR.size ? ("📖 다시 읽기 "+RR.size) : "📖 다시 읽기";
+  bReread.classList.toggle("on",fRR);
+  bCopyRR.hidden = !(fRR && RR.size);
+}
+bReread.addEventListener("click",()=>{ fRR=!fRR; paintRR(); reset(); });
+bCopyRR.addEventListener("click",()=>{
+  const list=PAPERS.filter(p=>RR.has(p.id))
+    .map(p=>p.id+"  "+(p.etitle||p.title)+"  ["+(JLABEL[p.journal]||p.journal)+" "+(p.date||"")+"]"
+          +(p.doi?"  doi:"+p.doi:"")).join("\n");
+  const done=()=>{const t=bCopyRR.textContent;bCopyRR.textContent="복사됨 ✓";setTimeout(()=>bCopyRR.textContent=t,1500)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(list).then(done).catch(()=>{});}
+  else{const x=document.createElement("textarea");x.value=list;document.body.appendChild(x);x.select();
+    try{document.execCommand("copy");done();}catch(e){}document.body.removeChild(x);}
+});
 
 /* 핵심 5개 저널만 보기 */
 const bKey=document.getElementById("bKey");
@@ -3579,7 +3626,7 @@ selSort.addEventListener("change",()=>{fSort=selSort.value;lsSet(LS.sort,fSort);
 })();
 
 document.getElementById("lastUpdated").textContent=META.lastUpdated||"—";
-paintPeds(); paintLang(); buildGroups(); buildJournals(); paintKey(); render();
+paintPeds(); paintLang(); paintRR(); buildGroups(); buildJournals(); paintKey(); render();
 </script>
 </body>
 </html>
